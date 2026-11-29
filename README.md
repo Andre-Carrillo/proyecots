@@ -1,0 +1,139 @@
+# Sistema de Matrícula — CodeIgniter 4 + XAMPP
+
+Formulario de matrícula que, a partir del **código de matrícula** de un estudiante,
+decide entre tres estados posibles para el periodo fijo **2027-1**:
+
+| Situación del código | Resultado |
+|---|---|
+| No está registrado (o está inactivo) | Vista **NO EXISTE** |
+| Registrado, pero sin cursos en el periodo | Apartado **Matrícula de cursos** (selección de cursos) |
+| Registrado y con cursos en el periodo | Vista **Mis cursos matriculados** |
+
+## Stack
+
+- **XAMPP 8.2.12** (Apache + MariaDB/MySQL + PHP 8.2) instalado en `/opt/lampp`
+- **CodeIgniter 4.6.5** (compatible con PHP 8.2)
+- Bootstrap 5 por CDN
+- Base de datos `matricula_db` (MySQL)
+
+> ¿Por qué CI 4.6 y no 4.7? CI 4.7 exige PHP 8.3 y el XAMPP más reciente para
+> Linux trae PHP 8.2, así que el proyecto está fijado a 4.6.5 y a
+> `laminas-escaler 2.18` para que corra sin cambios en XAMPP.
+
+## Puesta en marcha
+
+```bash
+sudo /opt/lampp/lampp start                                   # Apache + MySQL
+/opt/lampp/bin/mysql --default-character-set=utf8mb4 -u root < bd/matricula.sql
+```
+
+Abrir: **http://127.0.0.1/proyecots/public/**
+
+### Códigos de prueba
+
+| Código | Estado |
+|---|---|
+| `20240001` | Registrado y matriculado (3 cursos) |
+| `20240002` | Registrado, NO matriculado |
+| `20240003` | Registrado y matriculado (2 cursos) |
+| `20240004` | Registrado pero inactivo → NO EXISTE |
+| `20249999` | NO EXISTE |
+
+## Estructura (MVC)
+
+```
+app/
+├── Config/
+│   ├── App.php              # $baseURL = http://127.0.0.1/proyecots/public/
+│   ├── Database.php         # root / sin contraseña / matricula_db
+│   ├── Matricula.php        # periodo = '2027-1', maxCursos = 6
+│   ├── Filters.php          # protección CSRF activa
+│   └── Routes.php           # rutas del flujo
+├── Controllers/
+│   ├── BaseController.php   # helpers form, url, html
+│   └── Matricula.php        # index, buscar, estado, cursos, registrar, misCursos
+├── Models/
+│   ├── EstudianteModel.php  # buscarPorCodigo()
+│   ├── CursoModel.php       # conInscritos() (vacantes por periodo)
+│   └── MatriculaModel.php   # estaMatriculado(), cursosDeEstudiante(), contarInscritos()
+└── Views/
+    ├── layout/main.php      # plantilla Bootstrap 5
+    └── matricula/
+        ├── form.php         # formulario del código
+        ├── no_existe.php    # caso 1
+        ├── cursos.php       # caso 2
+        └── mis_cursos.php   # caso 3
+bd/
+└── matricula.sql            # esquema + datos de prueba
+```
+
+## Flujo de rutas
+
+| Método | Ruta | Acción |
+|---|---|---|
+| GET | `/matricula` | Formulario del código |
+| POST | `/matricula/buscar` | Valida el código y redirige |
+| GET | `/matricula/estado/{codigo}` | Decide el estado (1, 2 o 3) |
+| GET | `/matricula/cursos/{codigo}` | Matrícula de cursos |
+| POST | `/matricula/registrar` | Guarda la matrícula (transacción) |
+| GET | `/matricula/mis-cursos/{codigo}` | Cursos matriculados |
+
+### Cómo se decide el estado
+
+```php
+// app/Controllers/Matricula.php -> estado()
+$estudiante = $this->estudianteModel->buscarPorCodigo($codigo);   // solo activos
+
+if ($estudiante === null) {                       // 1) NO EXISTE
+    return view('matricula/no_existe', ...);
+}
+
+if (! $this->matriculaModel->estaMatriculado($id, '2027-1')) {     // 2) registrado, sin matrícula
+    return redirect()->route('matricula.cursos', [$codigo]);
+}
+
+return redirect()->route('matricula.misCursos', [$codigo]);        // 3) matriculado
+```
+
+## Reglas de negocio
+
+- El código se normaliza (sin espacios, en mayúsculas) y se valida: 6–12 caracteres alfanuméricos.
+- Solo estudiantes con `estado = 'activo'` pueden matricularse.
+- Un estudiante no puede matricularse dos veces en el mismo periodo.
+- Máximo 6 cursos por matrícula (`Config\Matricula::$maxCursos`).
+- No se permiten matrículas si el curso ya no tiene vacantes.
+- La matrícula se guarda en una transacción: si falla un curso, no se guarda ninguno.
+- Restricción `UNIQUE (estudiante_id, curso_id, periodo)` en la base de datos.
+- Protección CSRF en todos los formularios.
+
+## Base de datos
+
+```
+estudiantes (id, codigo UNIQUE, dni, nombres, apellidos, email, ciclo, estado)
+cursos      (id, codigo UNIQUE, nombre, creditos, docente, vacantes)
+matriculas  (id, estudiante_id FK, curso_id FK, periodo, fecha,
+             UNIQUE(estudiante_id, curso_id, periodo))
+```
+
+## Pruebas automáticas
+
+```bash
+bash tests/smoke.sh
+```
+
+Recarga los datos demo (`bd/matricula.sql`) y valida 27 comprobaciones del flujo:
+los tres estados, validaciones, transacción, vacantes, doble matrícula, CSRF y
+normalización del código.
+
+## Notas
+
+- El repositorio incluye `vendor/` a propósito, para que el proyecto corra en XAMPP
+  sin necesidad de instalar Composer. Si prefieres el repo "limpio", borra `vendor/`
+  y ejecuta `composer install`.
+
+- `$baseURL` **debe terminar con `/`**; si cambias de carpeta, actualízalo en `app/Config/App.php`.
+- `$indexPage = ''` porque Apache quita `index.php` con el `.htaccess` de `public/`.
+- El CSS de Bootstrap se carga por CDN (requiere internet). Sin internet, copia
+  `bootstrap.min.css` a `public/assets/` y cambia el `<link>` del layout.
+- XAMPP en Linux corre Apache como usuario `daemon`; `writable/` necesita permisos de escritura.
+- Los acentos se importan bien porque `bd/matricula.sql` incluye `SET NAMES utf8mb4`.
