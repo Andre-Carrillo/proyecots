@@ -30,6 +30,7 @@
                         <th>Curso</th>
                         <th class="text-center">Créditos</th>
                         <th>Docente</th>
+                        <th>Horario</th>
                         <th class="text-center">Vacantes</th>
                     </tr>
                     </thead>
@@ -52,6 +53,7 @@
                             <td><?= esc($curso['nombre']) ?></td>
                             <td class="text-center"><?= esc($curso['creditos']) ?></td>
                             <td><?= esc($curso['docente']) ?></td>
+                            <td class="text-nowrap small"><?= esc($curso['horario']) ?></td>
                             <td class="text-center">
                                 <?php if ($sinVacantes): ?>
                                     <span class="badge text-bg-secondary">Sin vacantes</span>
@@ -64,7 +66,7 @@
 
                     <?php if ($cursos === []): ?>
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="7" class="text-center text-muted py-4">
                                 No hay cursos registrados para este periodo.
                             </td>
                         </tr>

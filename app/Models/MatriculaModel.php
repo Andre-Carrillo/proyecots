@@ -30,7 +30,7 @@ class MatriculaModel extends Model
      */
     public function cursosDeEstudiante(int $estudianteId, string $periodo): array
     {
-        return $this->select('cursos.codigo, cursos.nombre, cursos.creditos, cursos.docente, matriculas.fecha')
+        return $this->select('cursos.codigo, cursos.nombre, cursos.creditos, cursos.docente, cursos.horario, matriculas.fecha')
             ->join('cursos', 'cursos.id = matriculas.curso_id')
             ->where('matriculas.estudiante_id', $estudianteId)
             ->where('matriculas.periodo', $periodo)

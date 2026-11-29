@@ -11,7 +11,7 @@ class CursoModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $protectFields    = true;
-    protected $allowedFields    = ['codigo', 'nombre', 'creditos', 'docente', 'vacantes'];
+    protected $allowedFields    = ['codigo', 'nombre', 'creditos', 'docente', 'vacantes', 'horario'];
 
     protected $useTimestamps = true;
     protected $createdField  = 'created_at';

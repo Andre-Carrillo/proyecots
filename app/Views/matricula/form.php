@@ -6,6 +6,9 @@
         <div class="card">
             <div class="card-header">Consulta de matrícula</div>
             <div class="card-body">
+                <p class="text-muted mb-1">
+                    Escuela Profesional de <strong><?= esc(config('Matricula')->escuela) ?></strong>
+                </p>
                 <p class="text-muted">
                     Ingresa tu código de matrícula para ver tu situación en el periodo
                     <strong><?= esc($periodo) ?></strong>.
@@ -21,7 +24,7 @@
                                id="codigo"
                                name="codigo"
                                value="<?= esc(old('codigo') ?? '') ?>"
-                               placeholder="Ej: 20240001"
+                               placeholder="Ej: 20210123"
                                maxlength="12"
                                autocomplete="off"
                                required
@@ -37,9 +40,11 @@
         <details class="mt-3 text-muted small">
             <summary>Códigos de prueba (demo)</summary>
             <ul class="mb-0 mt-2">
-                <li><code>20240001</code> &rarr; registrado y matriculado</li>
-                <li><code>20240002</code> &rarr; registrado, sin matrícula</li>
-                <li><code>20249999</code> &rarr; no existe</li>
+                <li><code>20210123</code> &rarr; registrado y matriculado (3 cursos)</li>
+                <li><code>20210789</code> &rarr; registrado y matriculado (6 cursos)</li>
+                <li><code>20210456</code> &rarr; registrado, sin matrícula</li>
+                <li><code>20210999</code> &rarr; registrado pero inactivo &rarr; NO EXISTE</li>
+                <li><code>20219999</code> &rarr; no existe</li>
             </ul>
         </details>
     </div>

@@ -26,6 +26,7 @@
                     <th>Curso</th>
                     <th class="text-center">Créditos</th>
                     <th>Docente</th>
+                    <th>Horario</th>
                     <th>Fecha de matrícula</th>
                 </tr>
                 </thead>
@@ -36,6 +37,7 @@
                         <td><?= esc($curso['nombre']) ?></td>
                         <td class="text-center"><?= esc($curso['creditos']) ?></td>
                         <td><?= esc($curso['docente']) ?></td>
+                        <td class="text-nowrap small"><?= esc($curso['horario']) ?></td>
                         <td><?= esc(date('d/m/Y H:i', strtotime($curso['fecha']))) ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -44,7 +46,7 @@
                 <tr>
                     <th colspan="2" class="text-end">Total de cursos: <?= count($cursos) ?></th>
                     <th class="text-center"><?= esc($totalCreditos) ?></th>
-                    <th colspan="2"></th>
+                    <th colspan="3"></th>
                 </tr>
                 </tfoot>
             </table>
