@@ -77,6 +77,10 @@ bd/
 | GET | `/matricula/cursos/{codigo}` | Matrícula de cursos |
 | POST | `/matricula/registrar` | Guarda la matrícula (transacción) |
 | GET | `/matricula/mis-cursos/{codigo}` | Cursos matriculados |
+| POST | `/matricula/anular/{codigo}` | Anula la matrícula del periodo |
+| GET | `/alumno` | Listado de alumnos |
+| GET | `/alumno/nuevo` | Formulario de registro (acepta `?codigo=`) |
+| POST | `/alumno/guardar` | Valida y registra al alumno |
 
 ### Cómo se decide el estado
 

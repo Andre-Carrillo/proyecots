@@ -20,3 +20,11 @@ $routes->post('matricula/registrar', 'Matricula::registrar', ['as' => 'matricula
 
 // 4) Registrado y matriculado -> cursos en los que está matriculado
 $routes->get('matricula/mis-cursos/(:segment)', 'Matricula::misCursos/$1', ['as' => 'matricula.misCursos']);
+
+// 5) Anular matrícula (POST + CSRF)
+$routes->post('matricula/anular/(:segment)', 'Matricula::anular/$1', ['as' => 'matricula.anular']);
+
+// 6) Alumnos: listado y registro
+$routes->get('alumno', 'Alumno::index', ['as' => 'alumno.index']);
+$routes->get('alumno/nuevo', 'Alumno::nuevo', ['as' => 'alumno.nuevo']);
+$routes->post('alumno/guardar', 'Alumno::guardar', ['as' => 'alumno.guardar']);

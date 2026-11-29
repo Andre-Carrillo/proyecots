@@ -10,9 +10,13 @@
                 <p class="mb-1">El código <strong><?= esc($codigo) ?></strong> no corresponde a ningún estudiante registrado.</p>
                 <p class="text-muted small">Periodo consultado: <?= esc($periodo) ?></p>
 
-                <a href="<?= site_url(route_to('matricula.index')) ?>" class="btn btn-outline-secondary mt-3">
-                    Volver a consultar
-                </a>
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <a href="<?= site_url(route_to('alumno.nuevo')) ?>?codigo=<?= esc($codigo, 'url') ?>"
+                       class="btn btn-primary">Registrarme</a>
+                    <a href="<?= site_url(route_to('matricula.index')) ?>" class="btn btn-outline-secondary">
+                        Volver a consultar
+                    </a>
+                </div>
             </div>
         </div>
     </div>

@@ -8,6 +8,7 @@
             <?= esc($estudiante['apellidos'] . ', ' . $estudiante['nombres']) ?>
             &middot; Código <?= esc($estudiante['codigo']) ?>
             &middot; Ciclo <?= esc($estudiante['ciclo']) ?>
+            <?php if (! empty($estudiante['email'])): ?>&middot; <?= esc($estudiante['email']) ?><?php endif; ?>
             &middot; Periodo <?= esc($periodo) ?>
         </small>
     </div>
@@ -50,7 +51,14 @@
         </div>
     </div>
     <div class="card-body border-top">
-        <a href="<?= site_url(route_to('matricula.index')) ?>" class="btn btn-outline-secondary">Consultar otro código</a>
+        <div class="d-flex gap-2">
+            <a href="<?= site_url(route_to('matricula.index')) ?>" class="btn btn-outline-secondary">Consultar otro código</a>
+            <form action="<?= site_url(route_to('matricula.anular', $estudiante['codigo'])) ?>" method="post"
+                  onsubmit="return confirm('¿Seguro que deseas anular tu matrícula?');">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn btn-danger">Anular matrícula</button>
+            </form>
+        </div>
     </div>
 </div>
 <?= $this->endSection() ?>

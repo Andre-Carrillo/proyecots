@@ -97,6 +97,45 @@ echo "== 10. Protección CSRF =="
 code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" -d "codigo=20240001" "$BASE/matricula/buscar")
 check "POST sin token CSRF no llega al controlador" "303" "$code"
 
+echo "== 11. Listado de alumnos =="
+lista=$(get /alumno)
+check "GET /alumno responde con el listado" "Quispe Ramos" "$lista"
+check "Incluye el botón 'Registrar alumno'" "Registrar alumno" "$lista"
+
+echo "== 12. Registrar un alumno nuevo =="
+nuevo=$(get "/alumno/nuevo?codigo=20259999")
+check "El formulario precarga el código" 'value="20259999"' "$nuevo"
+action=$(grep -oP '<form action="\K[^"]+' <<< "$nuevo")
+check "El action apunta a la URL base correcta" "$BASE/alumno/guardar" "$action"
+tok=$(token "$nuevo")
+r=$(post "${action#"$BASE"}" "csrf_test_name=$tok&codigo=20259999&dni=71234567&nombres=Pedro&apellidos=Vega Rojas&email=pedro@correo.edu.pe&ciclo=2")
+check "Redirige al apartado de matrícula del nuevo alumno" "/matricula/cursos/20259999" "$r"
+check "El nuevo alumno puede matricularse" "REGISTRADO - NO MATRICULADO" "$(get /matricula/cursos/20259999)"
+
+echo "== 13. Validación al registrar alumno =="
+nuevo=$(get /alumno/nuevo)
+tok=$(token "$nuevo")
+r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -e "$BASE/alumno/nuevo" -b "$JAR" -c "$JAR" \
+    -d "csrf_test_name=$tok&codigo=20240001&dni=123&nombres=&apellidos=&email=no-es-correo&ciclo=99" \
+    "$BASE/alumno/guardar")
+check "Vuelve al formulario" "/alumno/nuevo" "$r"
+page=$(get /alumno/nuevo)
+check "Muestra el error de DNI" "DNI debe tener 8" "$page"
+check "Muestra el error de código duplicado" "ya está registrado" "$page"
+
+echo "== 14. Anular matrícula =="
+page=$(get /matricula/mis-cursos/20240001)
+check "Muestra el botón 'Anular matrícula'" "Anular matrícula" "$page"
+action=$(grep -oP '<form action="\K[^"]+' <<< "$page" | head -1)
+check "El action de anular usa la URL base correcta" "$BASE/matricula/anular/20240001" "$action"
+tok=$(token "$page")
+r=$(post "${action#"$BASE"}" "csrf_test_name=$tok")
+check "Redirige al apartado de cursos tras anular" "/matricula/cursos/20240001" "$r"
+check "El alumno puede volver a matricularse" "REGISTRADO - NO MATRICULADO" "$(get /matricula/cursos/20240001)"
+
+echo "== 15. Restaurando datos demo =="
+"$MYSQL" --default-character-set=utf8mb4 -u root < "$ROOT/bd/matricula.sql" && ok "Datos de prueba restaurados" || bad "No se pudieron restaurar los datos"
+
 rm -f "$JAR"
 echo
 echo "RESULTADO: $PASS correctas, $FAIL fallidas"

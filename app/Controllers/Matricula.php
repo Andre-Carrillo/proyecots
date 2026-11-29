@@ -218,6 +218,27 @@ class Matricula extends BaseController
     }
 
     /**
+     * Anula la matrícula del estudiante en el periodo vigente.
+     */
+    public function anular(string $codigo)
+    {
+        $estudiante = $this->estudianteModel->buscarPorCodigo($this->normalizarCodigo($codigo));
+
+        if ($estudiante === null) {
+            return redirect()->route('matricula.index')
+                ->with('error', 'NO EXISTE: el código no está registrado.');
+        }
+
+        $this->matriculaModel
+            ->where('estudiante_id', (int) $estudiante['id'])
+            ->where('periodo', $this->periodo)
+            ->delete();
+
+        return redirect()->route('matricula.cursos', [$estudiante['codigo']])
+            ->with('info', 'Matrícula anulada. Puedes volver a elegir tus cursos.');
+    }
+
+    /**
      * Normaliza el código: sin espacios, en mayúsculas.
      */
     private function normalizarCodigo(string $codigo): string

@@ -16,7 +16,12 @@
 <body>
 <nav class="navbar navbar-dark bg-dark">
     <div class="container">
-        <span class="navbar-brand">Sistema de Matrícula</span>
+        <a class="navbar-brand" href="<?= site_url(route_to('matricula.index')) ?>">Sistema de Matrícula</a>
+        <ul class="navbar-nav flex-row gap-3 me-auto ms-4">
+            <li class="nav-item"><a class="nav-link" href="<?= site_url(route_to('matricula.index')) ?>">Matricular</a></li>
+            <li class="nav-item"><a class="nav-link" href="<?= site_url(route_to('alumno.nuevo')) ?>">Registrar alumno</a></li>
+            <li class="nav-item"><a class="nav-link" href="<?= site_url(route_to('alumno.index')) ?>">Alumnos</a></li>
+        </ul>
         <span class="navbar-text text-white-50 small">Periodo <?= esc(config('Matricula')->periodo) ?></span>
     </div>
 </nav>
